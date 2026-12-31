@@ -27,7 +27,8 @@ Bản mẫu trang giao đề kiểm tra online cho giáo viên.
 - Đáp án nằm trong trang nên người xem có thể tìm thấy.
 - Đề, bài làm và điểm chỉ lưu trên trình duyệt đang mở, không gửi về cho giáo viên.
 - **Không đưa danh sách học sinh thật vào kho mã công khai.** Danh sách nhập trên trang chỉ nằm trong trình duyệt của người nhập.
-- Các nút AI cần khóa Claude API của người dùng: bấm **Kết nối AI**. Khóa chỉ nằm trong trình duyệt. **Không ghi khóa API vào mã nguồn.**
+- Các nút AI cần khóa của người dùng, nhập ở **Kết nối AI**: Gemini Flash (miễn phí, chỉ gợi ý đáp án và barem) hoặc Claude (trả phí, đủ chức năng). Khóa chỉ nằm trong trình duyệt. **Không ghi khóa API vào mã nguồn.**
+- Điều khoản Gemini API không cho dùng trong trang mà người dưới 18 tuổi có thể truy cập: trước khi mở trang cho học sinh phải tách phần giáo viên ra trang riêng.
 
 ## Chạy thử trên máy
 ```

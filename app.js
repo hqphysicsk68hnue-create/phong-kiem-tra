@@ -82,16 +82,16 @@ $('aiall').onclick = async () => {
 };
 
 // ---- Nối AI bằng khóa API (chỉ khi trang không mở trong Claude)
-const aiState = () => { $('aic').hidden = AI.inClaude; $('aic').textContent = AI.key ? 'Đã nối AI' : 'Kết nối AI'; };
+const aiState = () => { $('aic').hidden = AI.inClaude; $('aic').textContent = AI.key ? 'Đã nối ' + AI.name.split(' ')[0] : 'Kết nối AI'; };
 $('aic').onclick = async () => {
-  if (AI.key) { if (await ask('Đang nối với AI', '<p>Trang đang dùng khóa API cô đã nhập trên trình duyệt này.</p>', 'Ngắt kết nối', 'Đóng')) { AI.set(''); aiState(); } return; }
+  if (AI.key) { if (await ask('Đang nối với AI', `<p>Trang đang dùng ${AI.name}, bằng khóa cô đã nhập trên trình duyệt này.</p>`, 'Ngắt kết nối', 'Đóng')) { AI.set(''); aiState(); } return; }
   let note = '';
   for (;;) {
-    if (!await ask('Kết nối AI', `<p>Cô dùng khóa Claude API của mình, tạo tại <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. Mỗi lần nhờ AI sẽ tính phí vào tài khoản đó, nên đặt hạn mức chi.</p><label class="f">Khóa API<input type="password" id="ak" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."></label><label class="ck"><input type="checkbox" id="ar">Nhớ trên máy này</label><small>Khóa chỉ lưu trong trình duyệt này và gửi thẳng tới Anthropic. Không chọn "Nhớ" thì khóa mất khi đóng tab. Đừng nhập khóa trên máy dùng chung.</small><p class="bad" role="alert" style="margin:10px 0 0">${esc(note)}</p>`, 'Kiểm tra và nối', 'Thôi')) { $('db').innerHTML = ''; return; }
+    if (!await ask('Kết nối AI', `<p>Dán một trong hai loại khóa, trang tự nhận ra:</p><p><b>Gemini Flash, miễn phí.</b> Tạo tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Dùng cho gợi ý đáp án và barem. Google có thể đọc nội dung gửi lên, nên đừng dùng với đề mật.</p><p><b>Claude, trả phí.</b> Tạo tại <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. Dùng được cả chấm bài học sinh.</p><label class="f">Khóa API<input type="password" id="ak" autocomplete="off" spellcheck="false"></label><label class="ck"><input type="checkbox" id="ar">Nhớ trên máy này</label><small>Khóa chỉ lưu trong trình duyệt này và gửi thẳng tới Google hoặc Anthropic. Không chọn "Nhớ" thì khóa mất khi đóng tab. Đừng nhập khóa trên máy dùng chung.</small><p class="bad" role="alert" style="margin:10px 0 0">${esc(note)}</p>`, 'Kiểm tra và nối', 'Thôi')) { $('db').innerHTML = ''; return; }
     const k = $('ak').value.trim(), keepIt = $('ar').checked; $('db').innerHTML = '';
     if (!k) { note = 'Cô chưa nhập khóa.'; continue; }
     $('aic').textContent = 'Đang kiểm tra…';
-    try { await AI.call('models/' + AI.model, k); AI.set(k, keepIt); aiState(); return; } catch (e) { note = e.message; aiState(); }
+    try { await AI.check(k); AI.set(k, keepIt); aiState(); return; } catch (e) { note = e.message; aiState(); }
   }
 };
 aiState();
