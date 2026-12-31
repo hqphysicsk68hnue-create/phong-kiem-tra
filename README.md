@@ -5,7 +5,7 @@ Bản mẫu trang giao đề kiểm tra online cho giáo viên.
 ## Có gì
 - Nạp đề từ file Word (.docx), xem trước và sửa đáp án.
 - Bốn phần: trắc nghiệm, đúng/sai (chấm từng ý), trả lời ngắn, tự luận.
-- Quản lí lớp: thêm lớp, dán danh sách học sinh từ Excel (số báo danh, họ tên, ghi chú).
+- Quản lí lớp: thêm lớp, dán danh sách từ Excel để thêm, sửa hoặc thay toàn bộ học sinh, có xem trước thay đổi.
 - Trộn đề theo nhóm g0 đến g3.
 - Làm bài có hẹn giờ, cảnh báo và đếm số lần rời tab.
 - Tự luận: học sinh gõ chữ hoặc nộp ảnh bài viết tay, giáo viên chấm theo lời giải và barem.

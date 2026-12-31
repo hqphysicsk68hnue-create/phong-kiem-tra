@@ -143,6 +143,34 @@ function parseList(t) {
     return i < 0 ? null : { sbd: c.slice(0, i).filter(Boolean).pop() ?? '', name: c[i], note: c.slice(i + 1).filter(Boolean).join(', ') };
   }).filter(Boolean);
 }
+// Ghép danh sách dán vào với danh sách đang có. Cùng số báo danh là cùng một em; nếu không thì so họ tên (khi không trùng tên).
+function mergeList(cur, inc, replace) {
+  const key = x => x.name.toLowerCase().replace(/\s+/g, ' ').normalize('NFC'), left = new Set(cur), hit = new Map(), ids = new Set(inc.map(x => x.sbd).filter(Boolean));
+  const once = (a, k) => a.filter(x => key(x) === k).length === 1;
+  for (const x of inc) if (x.sbd) { const m = cur.find(y => left.has(y) && y.sbd === x.sbd); if (m) { hit.set(x, m); left.delete(m); } }
+  for (const x of inc) if (!hit.has(x) && once(inc, key(x)) && once(cur, key(x))) { const m = cur.find(y => key(y) === key(x)); if (left.has(m) && !(x.sbd && ids.has(m.sbd))) { hit.set(x, m); left.delete(m); } }
+  const r = { add: [], edit: [], same: 0, gone: replace ? [...left].filter(x => x.name) : [] }, now = new Map();
+  for (const x of inc) {
+    const m = hit.get(x); if (!m) { r.add.push(x); now.set(x, { ...x }); continue; }
+    const n = { sbd: x.sbd || m.sbd, name: x.name, note: x.note || m.note };
+    if (n.sbd === m.sbd && n.name === m.name && n.note === m.note) r.same++; else r.edit.push([m, n]); now.set(m, n); now.set(x, n);
+  }
+  r.list = replace ? inc.map(x => now.get(x)) : [...cur.map(y => now.get(y) ?? y), ...r.add.map(x => now.get(x))];
+  return r;
+}
+async function pasteList(c) {
+  const has = c.students.some(s => s.name), names = a => esc(a.slice(0, 8).join(', ')) + (a.length > 8 ? ` và ${a.length - 8} em nữa` : '');
+  const p = ask('Dán danh sách từ Excel', `<p>Mỗi dòng một học sinh, các cột theo thứ tự: số báo danh, họ và tên, ghi chú. Chỉ có họ tên cũng được.</p>${has ? `<label class="ck"><input type="radio" name="pm" value="0" checked>Cập nhật em đã có và thêm em mới</label><label class="ck"><input type="radio" name="pm" value="1">Thay toàn bộ bằng danh sách mới</label>` : ''}<label class="f" style="margin-top:8px">Danh sách<textarea id="pl" style="min-height:180px"></textarea></label>${has ? '<button type="button" id="pc">Lấy danh sách hiện tại để sửa</button>' : ''}<div id="pv" role="status" style="margin-top:10px"></div>`, 'Áp dụng', 'Thôi');
+  const calc = () => mergeList(c.students.filter(s => s.name), parseList($('pl').value), document.querySelector('[name=pm]:checked')?.value === '1');
+  const see = () => {
+    const n = parseList($('pl').value).length, r = calc(); $('dy').disabled = !n;
+    $('pv').innerHTML = !$('pl').value.trim() ? '' : !n ? '<p class="bad">Không thấy họ tên nào trong phần vừa dán.</p>' : `<ul><li>Thêm mới: ${r.add.length}${r.add.length && has ? ' (' + names(r.add.map(x => x.name)) + ')' : ''}</li>${has ? `<li>Sửa: ${r.edit.length}${r.edit.length ? ' (' + names(r.edit.map(([a, b]) => a.name === b.name ? b.name : a.name + ' thành ' + b.name)) + ')' : ''}</li><li>Không đổi: ${r.same}</li>` : ''}${r.gone.length ? `<li class="bad">Xóa khỏi lớp: ${r.gone.length} (${names(r.gone.map(x => x.name))})</li>` : ''}</ul>`;
+  };
+  $('db').oninput = see; see(); $('pl').focus();
+  if (has) $('pc').onclick = () => { $('pl').value = c.students.filter(s => s.name).map(s => [s.sbd, s.name, s.note].join('\t')).join('\n'); see(); $('pl').focus(); };
+  const ok = await p, r = ok && calc(); $('db').oninput = null; $('dy').disabled = false; if (!ok) return;
+  c.students = r.list; keep(); classView();
+}
 function classCheck() {
   const c = classes[pick], e = $('cm'); if (!c || !e) return;
   const twice = [...new Set(c.students.map(s => s.sbd).filter((x, i, a) => x && a.indexOf(x) !== i))], none = c.students.filter(s => !s.name).length;
@@ -155,7 +183,7 @@ function classView() {
   $('cd').innerHTML = !c ? 'Chưa có lớp nào. Bấm "Thêm lớp", rồi dán danh sách học sinh từ Excel.' : `<div class="pair"><label class="f">Tên lớp<input type="text" id="c-name" value="${esc(c.name)}"></label><label class="f">Năm học<input type="text" id="c-year" value="${esc(c.year)}" placeholder="2026 - 2027"></label></div>
   <h2 id="cn"></h2><p id="cm" class="bad" role="status"></p>
   ${c.students.length ? `<div class="scroll"><table><thead><tr><th></th><th>Số báo danh</th><th>Họ và tên</th><th>Ghi chú</th><th></th></tr></thead><tbody>${c.students.map((s, n) => `<tr><td>${n + 1}</td>${[['sbd', 'Số báo danh'], ['name', 'Họ và tên'], ['note', 'Ghi chú']].map(([k, w]) => `<td><input type="text" data-n="${n}" data-f="${k}" value="${esc(s[k])}" aria-label="${w}, dòng ${n + 1}"></td>`).join('')}<td><button data-out="${n}" aria-label="Xóa ${esc(s.name || 'dòng ' + (n + 1))}">Xóa</button></td></tr>`).join('')}</tbody></table></div>` : '<p>Lớp chưa có học sinh.</p>'}
-  <div class="act"><button class="main" id="paste">Dán danh sách từ Excel</button><button id="adds">Thêm một học sinh</button><button id="delc">Xóa lớp</button></div>`;
+  <div class="act"><button class="main" id="paste">${c.students.length ? 'Dán danh sách để thêm hoặc sửa' : 'Dán danh sách từ Excel'}</button><button id="adds">Thêm một học sinh</button><button id="delc">Xóa lớp</button></div>`;
   classCheck();
 }
 $('t3').onclick = () => { classView(); view('cls'); };
@@ -183,9 +211,7 @@ $('cd').addEventListener('click', async e => {
   if (b.dataset.out) { c.students.splice(+b.dataset.out, 1); keep(); return classView(); }
   if (b.id === 'adds') { c.students.push({ sbd: '', name: '', note: '' }); keep(); classView(); return $('cd').querySelector('tr:last-child [data-f=name]').focus(); }
   if (b.id === 'delc' && await ask('Xóa lớp ' + c.name + '?', `<p>Danh sách ${c.students.length} học sinh sẽ mất, không lấy lại được. Bài đã nộp vẫn được giữ.</p>`, 'Xóa lớp', 'Giữ lại')) { classes.splice(pick, 1); keep(); return classView(); }
-  if (b.id === 'paste' && await ask('Dán danh sách từ Excel', '<p>Mỗi dòng một học sinh, các cột theo thứ tự: số báo danh, họ và tên, ghi chú. Chỉ có họ tên cũng được.</p><label class="f">Danh sách<textarea id="pl" style="min-height:200px"></textarea></label>', 'Thêm vào lớp', 'Thôi')) {
-    const a = parseList($('pl').value); c.students.push(...a); keep(); classView(); if (!a.length) $('cm').textContent = 'Không thấy họ tên nào trong phần vừa dán.';
-  }
+  if (b.id === 'paste') return pasteList(c);
 });
 
 // ---- Đề đã giao và bài đã nộp
