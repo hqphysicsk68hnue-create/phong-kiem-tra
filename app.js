@@ -49,6 +49,52 @@ function basis(a, i) {
   <small>AI chấm gợi ý theo lời giải và barem ở trên. Cô duyệt mới tính điểm.</small>`;
 }
 const redo = (a, i) => { const e = $(`ba-${a}-${i}`); if (e) e.innerHTML = basis(a, i); check(); draft(); };
+// ---- AI gợi ý đáp án cho trắc nghiệm, đúng/sai, trả lời ngắn. Giáo viên bấm "Dùng" mới đổi đáp án.
+const sameAns = (p, q, x) => p.type === 'mc' ? q.opts.findIndex(o => o.ok) === x : p.type === 'tf' ? q.opts.every((o, j) => o.ok === x[j]) : Math.abs(n2(q.ans) - n2(x)) < 1e-9 || q.ans.toLowerCase() === x.toLowerCase();
+const noAns = (p, q) => p.type === 'sa' ? !q.ans : !q.opts.some(o => o.ok);
+function hint(a, i) {
+  const p = exam.parts[a], q = p.qs[i], at = `data-a="${a}" data-i="${i}"`, H = q.hint;
+  if (!H) return `<div class="act"><button ${at} data-hint="1">AI gợi ý đáp án</button><span role="status" id="hs-${a}-${i}" style="align-self:center"></span></div>`;
+  const same = sameAns(p, q, H.ans), say = p.type === 'mc' ? UP[H.ans] : p.type === 'tf' ? H.ans.map((v, j) => LO[j] + (v ? ' Đúng' : ' Sai')).join(', ') : H.ans;
+  return `<div class="ai"><b class="${same ? 'good' : 'bad'}">AI gợi ý: ${esc(say)}. ${same ? 'Trùng đáp án của cô.' : noAns(p, q) ? 'Câu này chưa có đáp án.' : 'Khác đáp án của cô.'}</b><p style="margin:6px 0 0">${txt(H.why)}</p>${H.sure ? '' : '<p class="bad" style="margin:6px 0 0">AI không chắc câu này, cô nên tự giải lại.</p>'}<div class="act">${same ? '' : `<button class="main" ${at} data-take="1">Dùng đáp án này</button>`}<button ${at} data-nohint="1">Bỏ gợi ý</button></div></div>`;
+}
+const where = q => { for (const [a, p] of exam.parts.entries()) { const i = p.qs.indexOf(q); if (i >= 0) return [a, i]; } };
+let hinting = false;
+async function hints(list, say) {
+  if (hinting) return say('AI đang làm một lượt khác, cô đợi một chút.'); hinting = true; let done = 0, lost = 0;
+  try {
+    for (let k = 0; k < list.length; k += 6) {                   // chia nhỏ để không mất hết khi lỗi giữa chừng
+      const part = list.slice(k, k + 6); say(list.length > 1 ? `AI đang giải câu ${k + 1} đến ${k + part.length} trong ${list.length} câu…` : 'AI đang giải…');
+      const out = await aiAnswers(part);
+      part.forEach(({ q }, n) => { if (!out[n]) { lost++; return; } q.hint = out[n]; done++; const w = where(q); if (w && $('hi-' + w.join('-'))) $('hi-' + w.join('-')).innerHTML = hint(...w); });
+      draft();
+    }
+    const diff = list.filter(({ p, q }) => q.hint && !noAns(p, q) && !sameAns(p, q, q.hint.ans)).length, unsure = list.filter(({ q }) => q.hint && !q.hint.sure).length;
+    say(`Xong ${done} câu` + (diff ? `, ${diff} câu khác đáp án của cô` : '') + (unsure ? `, ${unsure} câu AI không chắc` : '') + (lost ? `, ${lost} câu AI chưa trả lời` : '') + '.');
+  } catch (e) { say((done ? `Đã xong ${done} câu. ` : '') + e.message); } finally { hinting = false; }
+}
+const pack = (p, a) => p.qs.map((q, i) => ({ id: a + '-' + i, p, q }));
+$('aiall').onclick = async () => {
+  const all = exam.parts.flatMap((p, a) => p.type === 'es' ? [] : pack(p, a)), miss = all.filter(({ p, q }) => noAns(p, q)), say = t => { $('aim').textContent = t; };
+  if (!all.length) return say('Đề chưa có câu nào để gợi ý.');
+  const p = ask('AI gợi ý đáp án', `<p>AI tự giải rồi so với đáp án của cô. Đáp án chỉ đổi khi cô bấm "Dùng đáp án này".</p><label class="ck"><input type="radio" name="hw" value="miss"${miss.length ? ' checked' : ' disabled'}>Chỉ câu chưa có đáp án (${miss.length} câu)</label><label class="ck"><input type="radio" name="hw" value="all"${miss.length ? '' : ' checked'}>Cả đề, để soát lại đáp án (${all.length} câu)</label>`, 'Nhờ AI', 'Thôi');
+  if (await p) hints(document.querySelector('[name=hw]:checked')?.value === 'miss' ? miss : all, say);
+};
+
+// ---- Nối AI bằng khóa API (chỉ khi trang không mở trong Claude)
+const aiState = () => { $('aic').hidden = AI.inClaude; $('aic').textContent = AI.key ? 'Đã nối AI' : 'Kết nối AI'; };
+$('aic').onclick = async () => {
+  if (AI.key) { if (await ask('Đang nối với AI', '<p>Trang đang dùng khóa API cô đã nhập trên trình duyệt này.</p>', 'Ngắt kết nối', 'Đóng')) { AI.set(''); aiState(); } return; }
+  let note = '';
+  for (;;) {
+    if (!await ask('Kết nối AI', `<p>Cô dùng khóa Claude API của mình, tạo tại <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. Mỗi lần nhờ AI sẽ tính phí vào tài khoản đó, nên đặt hạn mức chi.</p><label class="f">Khóa API<input type="password" id="ak" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."></label><label class="ck"><input type="checkbox" id="ar">Nhớ trên máy này</label><small>Khóa chỉ lưu trong trình duyệt này và gửi thẳng tới Anthropic. Không chọn "Nhớ" thì khóa mất khi đóng tab. Đừng nhập khóa trên máy dùng chung.</small><p class="bad" role="alert" style="margin:10px 0 0">${esc(note)}</p>`, 'Kiểm tra và nối', 'Thôi')) { $('db').innerHTML = ''; return; }
+    const k = $('ak').value.trim(), keepIt = $('ar').checked; $('db').innerHTML = '';
+    if (!k) { note = 'Cô chưa nhập khóa.'; continue; }
+    $('aic').textContent = 'Đang kiểm tra…';
+    try { await AI.call('models/' + AI.model, k); AI.set(k, keepIt); aiState(); return; } catch (e) { note = e.message; aiState(); }
+  }
+};
+aiState();
 async function rubric(q, shots) {                               // vị trí câu có thể đổi trong lúc chờ
   const at = () => { for (const [a, p] of exam.parts.entries()) { const i = p.qs.indexOf(q); if (i >= 0) return [a, i]; } };
   const say = t => { const x = at(); if (x && $('bs-' + x.join('-'))) $('bs-' + x.join('-')).textContent = t; };
@@ -70,7 +116,7 @@ function home() {
       p.type === 'mc' ? q.opts.map((o, j) => `<div class="o"><button class="k${o.ok ? ' on' : ''}" ${at} data-j="${j}" aria-pressed="${o.ok}" aria-label="Chọn ${UP[j]} làm đáp án đúng">${UP[j]}</button><span class="t">${txt(o.t)}</span></div>`).join('') :
       p.type === 'tf' ? q.opts.map((o, j) => `<div class="o"><button class="k wide${o.ok ? ' on' : ''}" ${at} data-j="${j}" aria-label="Ý ${LO[j]}: ${o.ok ? 'Đúng' : 'Sai'}, bấm để đổi">${o.ok ? 'Đúng' : 'Sai'}</button><span class="t">${LO[j]}) ${txt(o.t)}</span></div>`).join('') :
       p.type === 'sa' ? `<label class="f sa">Đáp án<input type="text" ${at} data-k="ans" value="${esc(q.ans)}" class="${q.ans ? '' : 'lack'}"></label>` :
-      `<div class="basis" id="ba-${a}-${i}">${basis(a, i)}</div>`) + '</div>';
+      `<div class="basis" id="ba-${a}-${i}">${basis(a, i)}</div>`) + (p.type === 'es' ? '' : `<div id="hi-${a}-${i}">${hint(a, i)}</div>`) + '</div>';
   }).join('')).join('');
   check();
 }
@@ -98,12 +144,18 @@ $('pre').addEventListener('input', e => {
   const { a, i, k, s } = e.target.dataset; if (s) { exam.parts[a].qs[i].sug[s] = e.target.value; return draft(); }
   if (!k) return; const q = exam.parts[a].qs[i];
   if (k === 'pt') { const v = n2(e.target.value); q.pt = v > 0 ? v : 0; } else q[k] = k === 'ans' ? e.target.value.trim() : e.target.value;
-  if (k === 'ans') e.target.classList.toggle('lack', !q.ans);
+  if (k === 'ans') { e.target.classList.toggle('lack', !q.ans); if (q.hint) $(`hi-${a}-${i}`).innerHTML = hint(a, i); }
   check(); draft();
 });
 $('pre').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !b.dataset.a) return; const { a, i, j, del } = b.dataset, p = exam.parts[a], q = p.qs[i];
   if (b.dataset.rub) return void rubric(q);
+  if (b.dataset.hint) return void hints([{ id: a + '-' + i, p, q }], t => { const w = where(q), e = w && $('hs-' + w.join('-')); if (e) e.textContent = t; });
+  if (b.dataset.nohint) { delete q.hint; $(`hi-${a}-${i}`).innerHTML = hint(a, i); return draft(); }
+  if (b.dataset.take) {
+    const x = q.hint.ans; if (p.type === 'mc') q.opts.forEach((o, n) => { o.ok = n === x; }); else if (p.type === 'tf') q.opts.forEach((o, n) => { o.ok = x[n]; }); else q.ans = x;
+    const y = scrollY; home(); draft(); return scrollTo(0, y);
+  }
   if (b.dataset.use) { q.rub = q.sug.rub; if (!q.sol.trim()) q.sol = q.sug.sol; delete q.sug; return redo(a, i); }
   if (b.dataset.skip) { delete q.sug; return redo(a, i); }
   if (b.dataset.nopic) { delete q.rubPics; return redo(a, i); }

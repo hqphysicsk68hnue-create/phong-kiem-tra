@@ -6,6 +6,7 @@ Bản mẫu trang giao đề kiểm tra online cho giáo viên.
 - Nạp đề từ file Word (.docx), xem trước và sửa đáp án.
 - Bốn phần: trắc nghiệm, đúng/sai (chấm từng ý), trả lời ngắn, tự luận.
 - Quản lí lớp: thêm lớp, dán danh sách từ Excel để thêm, sửa hoặc thay toàn bộ học sinh, có xem trước thay đổi.
+- AI gợi ý đáp án, barem và điểm tự luận; giáo viên duyệt mới có hiệu lực.
 - Trộn đề theo nhóm g0 đến g3.
 - Làm bài có hẹn giờ, cảnh báo và đếm số lần rời tab.
 - Tự luận: học sinh gõ chữ hoặc nộp ảnh bài viết tay, giáo viên chấm theo lời giải và barem.
@@ -26,7 +27,7 @@ Bản mẫu trang giao đề kiểm tra online cho giáo viên.
 - Đáp án nằm trong trang nên người xem có thể tìm thấy.
 - Đề, bài làm và điểm chỉ lưu trên trình duyệt đang mở, không gửi về cho giáo viên.
 - **Không đưa danh sách học sinh thật vào kho mã công khai.** Danh sách nhập trên trang chỉ nằm trong trình duyệt của người nhập.
-- Các nút AI chỉ chạy khi trang được mở trong Claude.
+- Các nút AI cần khóa Claude API của người dùng: bấm **Kết nối AI**. Khóa chỉ nằm trong trình duyệt. **Không ghi khóa API vào mã nguồn.**
 
 ## Chạy thử trên máy
 ```
