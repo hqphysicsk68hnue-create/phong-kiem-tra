@@ -1,0 +1,220 @@
+{
+ "title": "Đề mẫu Vật lí 10",
+ "bad": 0,
+ "pts": {
+  "mc": 1,
+  "tf": 2,
+  "sa": 1
+ },
+ "parts": [
+  {
+   "type": "mc",
+   "head": "PHẦN I. Trắc nghiệm nhiều lựa chọn. Mỗi câu chọn một phương án.",
+   "groups": [
+    {
+     "g": 3,
+     "lead": []
+    }
+   ],
+   "qs": [
+    {
+     "body": [
+      "Đơn vị của lực trong hệ SI là"
+     ],
+     "opts": [
+      {
+       "t": "kilôgam (kg).",
+       "ok": false
+      },
+      {
+       "t": "niutơn (N).",
+       "ok": true
+      },
+      {
+       "t": "jun (J).",
+       "ok": false
+      },
+      {
+       "t": "mét trên giây (m/s).",
+       "ok": false
+      }
+     ],
+     "ans": "",
+     "sol": [],
+     "gi": 0
+    },
+    {
+     "body": [
+      "Một xe đạp đi thẳng đều được 60 m trong 12 s. Tốc độ của xe là"
+     ],
+     "opts": [
+      {
+       "t": "0,2 m/s.",
+       "ok": false
+      },
+      {
+       "t": "4 m/s.",
+       "ok": false
+      },
+      {
+       "t": "5 m/s.",
+       "ok": true
+      },
+      {
+       "t": "720 m/s.",
+       "ok": false
+      }
+     ],
+     "ans": "",
+     "sol": [],
+     "gi": 0
+    },
+    {
+     "body": [
+      "Đại lượng nào sau đây đặc trưng cho mức quán tính của vật?"
+     ],
+     "opts": [
+      {
+       "t": "Khối lượng.",
+       "ok": true
+      },
+      {
+       "t": "Tốc độ.",
+       "ok": false
+      },
+      {
+       "t": "Quãng đường.",
+       "ok": false
+      },
+      {
+       "t": "Thời gian.",
+       "ok": false
+      }
+     ],
+     "ans": "",
+     "sol": [],
+     "gi": 0
+    },
+    {
+     "body": [
+      "Bỏ qua sức cản không khí, hai viên bi thả rơi cùng lúc từ cùng độ cao thì"
+     ],
+     "opts": [
+      {
+       "t": "viên nặng chạm đất trước.",
+       "ok": false
+      },
+      {
+       "t": "viên nhẹ chạm đất trước.",
+       "ok": false
+      },
+      {
+       "t": "viên to chạm đất trước.",
+       "ok": false
+      },
+      {
+       "t": "hai viên chạm đất cùng lúc.",
+       "ok": true
+      }
+     ],
+     "ans": "",
+     "sol": [],
+     "gi": 0
+    }
+   ]
+  },
+  {
+   "type": "tf",
+   "head": "PHẦN II. Đúng/sai. Ở mỗi ý, chọn đúng hoặc sai.",
+   "groups": [
+    {
+     "g": 3,
+     "lead": []
+    }
+   ],
+   "qs": [
+    {
+     "body": [
+      "Một xe máy đang đứng yên thì tăng tốc đều, sau 5 s đạt 10 m/s."
+     ],
+     "ans": "",
+     "sol": [],
+     "gi": 0,
+     "opts": [
+      {
+       "t": "Gia tốc của xe là 2 m/s².",
+       "ok": true
+      },
+      {
+       "t": "Quãng đường xe đi được trong 5 s là 50 m.",
+       "ok": false
+      },
+      {
+       "t": "Vectơ gia tốc cùng hướng với vectơ vận tốc.",
+       "ok": true
+      },
+      {
+       "t": "Sau 2 s, tốc độ của xe là 5 m/s.",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "sa",
+   "head": "PHẦN III. Trả lời ngắn. Chỉ nhập số.",
+   "groups": [
+    {
+     "g": 1,
+     "lead": []
+    }
+   ],
+   "qs": [
+    {
+     "body": [
+      "Một vật khối lượng 2 kg chịu hợp lực 5 N. Gia tốc của vật là bao nhiêu m/s²?"
+     ],
+     "opts": [],
+     "ans": "2,5",
+     "sol": [],
+     "gi": 0
+    },
+    {
+     "body": [
+      "Thả rơi tự do một vật từ độ cao 20 m, lấy g = 10 m/s². Sau bao nhiêu giây vật chạm đất?"
+     ],
+     "opts": [],
+     "ans": "2",
+     "sol": [],
+     "gi": 0
+    }
+   ]
+  },
+  {
+   "type": "es",
+   "head": "PHẦN IV. Tự luận.",
+   "groups": [
+    {
+     "g": 0,
+     "lead": []
+    }
+   ],
+   "qs": [
+    {
+     "body": [
+      "Một thùng hàng khối lượng 10 kg được kéo trên sàn nằm ngang bằng lực 50 N theo phương ngang. Lực ma sát là 20 N.",
+      "a) Kể tên các lực tác dụng lên thùng hàng.",
+      "b) Tính gia tốc của thùng hàng."
+     ],
+     "opts": [],
+     "ans": "",
+     "gi": 0,
+     "pt": 2,
+     "sol": "a) Trọng lực, phản lực của sàn, lực kéo, lực ma sát.\nb) Theo phương ngang: F - Fms = m.a, suy ra a = (50 - 20)/10 = 3 m/s².",
+     "rub": "- Kể đủ bốn lực: 1 điểm\n- Viết đúng định luật 2 Newton theo phương ngang: 0.5 điểm\n- Tính đúng kết quả kèm đơn vị: 0.5 điểm"
+    }
+   ]
+  }
+ ]
+}
